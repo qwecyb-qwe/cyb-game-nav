@@ -78,22 +78,22 @@ npm i ws && node relay-server.js        # 默认 :8080
 
 ## 4. 内容规模
 
-**45 把枪（真实口径/射速/弹匣/换弹时间，按类别分档）**
+**60 把枪**，全部按真实弹药与真实射速建模：
 
-- 突击步枪 10：M4A1 卡宾 · HK416 A5 · AK-47 · AK-74M · SCAR-L MK16 · G36C · AUG A3 · FAMAS F1 · AS VAL（消音 9×39）· Mk14 EBR（半自动）
-- 冲锋枪 7：MP5A5 · MP7A2 · P90 · UMP45 · Vector .45 · PP-19 野牛（64 发螺旋弹匣）· MPX
-- 手枪 4：Glock 17 · M1911A1 · 沙漠之鹰 .50AE · USP45（消音）
-- 霰弹 4：雷明顿 870 · 莫斯伯格 590 · SPAS-12 · KSG（14 发双管）
-- 狙击 3：AWM .338LM · M24 SWS · M82A1 .50BMG
-- 精确/机枪 3：SKS · M249 SAW（100 发弹链）· PKM（7.62×54R 弹链）
+- 突击步枪 / 卡宾：M4A1、HK416、AK-47、AK-74M、SCAR-L、G36C、AUG、FAMAS、AS VAL、QBZ-191、AK-12、G3A3、FAL、M16A4、L85A2、AN-94、MCX SPEAR、QBZ-95
+- 冲锋枪：MP5、MP7、P90、UMP45、Vector、PP-19、MPX、Uzi、MP5SD、Honey Badger、Scorpion、MAC-10、MP9
+- 霰弹：R870、Mossberg 590、SPAS-12、KSG、M1014、AA-12、Saiga-12
+- 狙击 / 精确射手：AWM、M24、M82、SVD、TAC-50、SV-98、M110、SKS、MK14
+- 机枪：M249、PKM、RPK-16、MG42、M60
+- 手枪：Glock 17/18、M1911、Deagle、USP、P226、Rhino、Judge
 
-枪模是按参数程序化生成的：口径决定机匣/枪管长度，弹匣类型分 STANAG / AK 弯弹匣 / 手枪短匣 / P90 顶置 / 霰弹管仓 / 双管 / 弹链箱 / 栓动弹仓，瞄具有红点/全息/长镜/机械四档，另外消音器、两脚架、木质或沙色涂装都跟着数据走。
+**95 张卡**，17 个效果键：`dmg rate mag reload spread hp regen regenDelay speed core ads healKill scoreKill recoil crit pierce lifesteal`。稀有度权重 7:4:2.4:1.1，同卡最多叠 3 层。
 
-**73 张卡**：14 个效果键（伤害 / 射速 / 弹匣 / 换弹 / 扩散 / 生命 / 回血 / 回血延迟 / 移速 / 核心倍率 / 开镜倍率 / 击杀回血 / 得分 / 后坐），稀有度 R1–R4，权重 7 : 4 : 2.4 : 1.1，同类最多叠 3 层。卡牌库能看到全部 73 张和自己的装配数。
+新增三种机制，这轮才做进去：
 
-**画质**：自建后处理链——亮部提取 → 双向高斯两轮 → ACES 近似 + 青影暖高光分级 + 印刷网点 + 纸纹噪点 + 暗角。设置里有 低/中/高/极致 四档（分辨率倍率 0.72/0.9/1.2/1.55）、渲染分辨率滑杆、泛光强度、FOV、灵敏度、音量。手机默认中画质，桌面默认高画质。
-
----
+- **crit 暴击**：概率触发 2 倍伤害，命中冒青色火花、额外 +10 分，上限 60%
+- **pierce 穿透**：一发子弹可连续穿过 1~3 个目标，每穿一层伤害保留 72%
+- **lifesteal 吸血**：造成伤害按百分比回血，上限 40%
 
 ## 5. 已验证 / 未验证
 
