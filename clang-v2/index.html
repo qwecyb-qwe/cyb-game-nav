@@ -611,7 +611,22 @@ const GUNS = [
 {id:'aa12',zh:'AA-12 自动霰弹',en:'AA-12 AUTO SHOTGUN',cls:'shotgun',cal:'12 号霰弹',rpm:300,mag:8,dmg:13,rl:3.2,sp:5.0,ads:0.90,auto:1,len:0.66,mt:'tube',opt:'reddot',pellets:8,wt:1.5},
 {id:'m1014',zh:'M1014 战斗霰弹',en:'BENELLI M1014',cls:'shotgun',cal:'12 号霰弹',rpm:200,mag:7,dmg:15,rl:2.9,sp:5.4,ads:0.90,auto:0,len:0.70,mt:'tube',opt:'iron',pellets:9,wt:1.3},
 {id:'svd',zh:'SVD 精确射手',en:'DRAGUNOV SVD',cls:'sniper',cal:'7.62×54mmR',rpm:55,mag:10,dmg:95,rl:3.2,sp:0.45,ads:0.32,auto:0,len:0.76,mt:'dmr',opt:'scope',wood:1,bipod:1,wt:1.35},
-{id:'tac50',zh:'TAC-50 反器材',en:'MCMILLAN TAC-50',cls:'sniper',cal:'.50 BMG',rpm:25,mag:5,dmg:215,rl:3.8,sp:0.35,ads:0.36,auto:0,len:0.82,mt:'boltmag',opt:'scope',bolt:1,bipod:1,wt:1.9}
+{id:'tac50',zh:'TAC-50 反器材',en:'MCMILLAN TAC-50',cls:'sniper',cal:'.50 BMG',rpm:25,mag:5,dmg:215,rl:3.8,sp:0.35,ads:0.36,auto:0,len:0.82,mt:'boltmag',opt:'scope',bolt:1,bipod:1,wt:1.9},
+{id:'m16a4',zh:'M16A4 步枪',en:'M16A4 RIFLE',cls:'ar',cal:'5.56×45mm NATO',rpm:800,mag:30,dmg:23,rl:2.2,sp:0.95,ads:0.62,auto:0,len:0.64,mt:'stanag',opt:'reddot',wt:1.05},
+{id:'l85a2',zh:'L85A2 无托',en:'SA80 L85A2',cls:'ar',cal:'5.56×45mm NATO',rpm:700,mag:30,dmg:25,rl:2.3,sp:1.0,ads:0.64,auto:1,len:0.64,mt:'stanag',opt:'holo',wt:1.1},
+{id:'an94',zh:'AN-94 双发',en:'AN-94 ABKAN',cls:'ar',cal:'5.45×39mm',rpm:600,mag:30,dmg:30,rl:2.4,sp:1.1,ads:0.66,auto:1,len:0.64,mt:'ak',opt:'iron',wt:1.05},
+{id:'mcx_spear',zh:'MCX 长矛',en:'SIG MCX SPEAR',cls:'ar',cal:'6.8×51mm',rpm:700,mag:20,dmg:40,rl:2.2,sp:1.2,ads:0.66,auto:1,len:0.70,mt:'stanag',opt:'reddot',tan:1,wt:1.25},
+{id:'rpk16',zh:'RPK-16 轻机枪',en:'RPK-16 LMG',cls:'lmg',cal:'5.45×39mm',rpm:700,mag:95,dmg:26,rl:4.0,sp:1.35,ads:0.78,auto:1,len:0.82,mt:'belt',opt:'scope',bipod:1,wt:1.6},
+{id:'mg42',zh:'MG42 通用机枪',en:'MG42 BUZZSAW',cls:'lmg',cal:'7.92×57mm',rpm:1150,mag:50,dmg:28,rl:4.6,sp:1.55,ads:0.86,auto:1,len:0.88,mt:'belt',opt:'iron',bipod:1,wt:1.9},
+{id:'m60',zh:'M60 通用机枪',en:'M60 E4',cls:'lmg',cal:'7.62×51mm NATO',rpm:550,mag:100,dmg:30,rl:4.4,sp:1.45,ads:0.82,auto:1,len:0.86,mt:'belt',opt:'iron',bipod:1,wt:1.8},
+{id:'uzi',zh:'乌兹冲锋枪',en:'UZI SMG',cls:'smg',cal:'9×19mm',rpm:600,mag:25,dmg:15,rl:1.7,sp:1.1,ads:0.58,auto:1,len:0.48,mt:'smg',opt:'iron',wt:0.85},
+{id:'mp5sd',zh:'MP5SD 消音',en:'MP5SD SILENCED',cls:'smg',cal:'9×19mm',rpm:800,mag:30,dmg:16,rl:1.9,sp:0.95,ads:0.60,auto:1,len:0.52,mt:'smg',opt:'reddot',supp:1,wt:0.9},
+{id:'honey_badger',zh:'蜜獾 消音',en:'HONEY BADGER',cls:'smg',cal:'.300 BLK',rpm:700,mag:30,dmg:24,rl:2.1,sp:1.05,ads:0.62,auto:1,len:0.56,mt:'stanag',opt:'holo',supp:1,tan:1,wt:1.0},
+{id:'saiga12',zh:'SAIGA-12 霰弹',en:'SAIGA-12',cls:'shotgun',cal:'12 号霰弹',rpm:400,mag:8,dmg:13,rl:3.0,sp:4.6,ads:0.86,auto:0,len:0.72,mt:'stanag',opt:'reddot',pellets:7,wt:1.25},
+{id:'sv98',zh:'SV-98 狙击',en:'SV-98 BOLT',cls:'sniper',cal:'7.62×54mmR',rpm:55,mag:10,dmg:92,rl:3.0,sp:0.42,ads:0.34,auto:0,len:0.78,mt:'boltmag',opt:'scope',bolt:1,wt:1.3},
+{id:'m110',zh:'M110 半自动狙击',en:'M110 SASS',cls:'sniper',cal:'7.62×51mm NATO',rpm:180,mag:20,dmg:58,rl:2.8,sp:0.6,ads:0.42,auto:0,len:0.80,mt:'dmr',opt:'scope',bipod:1,wt:1.35},
+{id:'judge',zh:'法官 转轮',en:'TAURUS JUDGE',cls:'pistol',cal:'.45 Colt / .410',rpm:120,mag:6,dmg:48,rl:2.6,sp:1.6,ads:0.72,auto:0,len:0.30,mt:'pistol',opt:'iron',pellets:1,wt:1.0},
+{id:'qbz95',zh:'QBZ-95 无托',en:'QBZ-95',cls:'ar',cal:'5.8×42mm',rpm:650,mag:30,dmg:28,rl:2.4,sp:1.15,ads:0.68,auto:1,len:0.62,mt:'stanag',opt:'iron',wt:1.05}
 ];
 window.GUNS = GUNS;
 window.GUN_BY_ID = {}; GUNS.forEach(g => GUN_BY_ID[g.id] = g);
@@ -691,7 +706,29 @@ const CARDS = [
 {id:'c70',zh:'赏金猎人',en:'BOUNTY HUNTER',r:2,k:'scoreKill',v:0.22,d:'击杀得分 +22%。'},
 {id:'c71',zh:'废土传奇',en:'YARD LEGEND II',r:3,k:'scoreKill',v:0.42,d:'击杀得分 +42%。名字已经刻在墙上了。'},
 {id:'c72',zh:'枪口制退',en:'MUZZLE BRAKE',r:2,k:'recoil',v:-0.22,d:'后坐 -22%。'},
-{id:'c73',zh:'液压缓冲',en:'HYDRAULIC DAMPER',r:3,k:'recoil',v:-0.38,d:'后坐 -38%。扳机扣下去，枪几乎不动。'}
+{id:'c73',zh:'液压缓冲',en:'HYDRAULIC DAMPER',r:3,k:'recoil',v:-0.38,d:'后坐 -38%。扳机扣下去，枪几乎不动。'},
+{id:'c74',zh:'镀镍弹头',en:'NICKEL TIP',r:2,k:'crit',v:0.08,d:'暴击率 +8%。一层能把废铁擦亮的镀层，值这个价。'},
+{id:'c75',zh:'空尖弹',en:'HOLLOW POINT',r:3,k:'crit',v:0.14,d:'暴击率 +14%。开个口，进去之后自己会开花。'},
+{id:'c76',zh:'精密击针',en:'PRECISION STRIKER',r:4,k:'crit',v:0.20,d:'暴击率 +20%。每一发都落在同一个点上，像有人拿尺子量过。'},
+{id:'c77',zh:'穿甲弹芯',en:'AP CORE',r:2,k:'pierce',v:1,d:'子弹可多穿透 1 个目标，穿透后伤害保留 72%。'},
+{id:'c78',zh:'串联弹头',en:'TANDEM ROUND',r:4,k:'pierce',v:2,d:'子弹可多穿透 2 个目标。一排站好的，一发就够了。'},
+{id:'c79',zh:'吸血合金',en:'SCAVENGER ALLOY',r:3,k:'lifesteal',v:0.06,d:'造成伤害的 6% 转化为生命。血里掺点铁，就不那么疼了。'},
+{id:'c80',zh:'嗜血狂潮',en:'BLOODLUST',r:4,k:'lifesteal',v:0.12,d:'造成伤害的 12% 转化为生命。别停手，一停就凉了。'},
+{id:'c81',zh:'高压进弹',en:'FEED RAM',r:2,k:'rate',v:0.12,d:'射速 +12%。进弹机被磨得发亮，声音像缝纫机。'},
+{id:'c82',zh:'轻量骨架',en:'LIGHT FRAME',r:1,k:'speed',v:0.06,d:'移动速度 +6%。少一块铁，多一口气。'},
+{id:'c83',zh:'战地手术',en:'FIELD SURGERY',r:2,k:'healKill',v:12,d:'每次击杀回复 12 点生命。缝两针，继续跑。'},
+{id:'c84',zh:'循环呼吸',en:'CYCLE BREATH',r:2,k:'regenDelay',v:0.25,d:'脱战回血间隔 -25%。学会喘气，比学会开枪难。'},
+{id:'c85',zh:'废土营养剂',en:'NUTRITION PASTE',r:2,k:'hp',v:0.15,d:'最大生命 +15%。味道像生锈，管用就行。'},
+{id:'c86',zh:'弹匣扩容',en:'EXTENDED MAG',r:1,k:'mag',v:0.25,d:'弹匣容量 +25%。多一颗，少一次换弹。'},
+{id:'c87',zh:'快拔枪套',en:'QUICK DRAW',r:1,k:'reload',v:0.15,d:'换弹速度 +15%。练到手指自己会动。'},
+{id:'c88',zh:'核心猎手',en:'CORE HUNTER',r:3,k:'core',v:0.6,d:'核心伤害倍率 +0.6。拆机要拆在最要紧的地方。'},
+{id:'c89',zh:'镜片精调',en:'LENS TUNING',r:2,k:'ads',v:0.2,d:'瞄准倍率 +20%。把模糊的那一层擦掉。'},
+{id:'c90',zh:'稳枪托',en:'STEADY STOCK',r:1,k:'recoil',v:-0.25,d:'后坐 -25%。肩膀顶住，枪就不跑。'},
+{id:'c91',zh:'弹道计算',en:'BALLISTIC SOLVER',r:3,k:'spread',v:-0.3,d:'散布 -30%。算出来的子弹，比手感更准。'},
+{id:'c92',zh:'热血循环',en:'HOT BLOOD',r:3,k:'regen',v:0.3,d:'回血速度 +30%。伤口还在冒热气就被堵上了。'},
+{id:'c93',zh:'负重训练',en:'LOAD BEARING',r:3,k:'hp',v:0.30,d:'最大生命 +30%。背得动废铁，也背得动自己。'},
+{id:'c94',zh:'突袭冲刺',en:'RAID SPRINT',r:2,k:'speed',v:0.12,d:'移动速度 +12%。跑得比弹片快一点就行。'},
+{id:'c95',zh:'拆解奖励',en:'SCRAP BONUS',r:2,k:'scoreKill',v:0.3,d:'击杀得分 +30%。回收站也讲究绩效。'}
 ];
 window.CARDS = CARDS;
 
@@ -1590,7 +1627,8 @@ function gun() { return GID[SLOTS[curSlot].id]; }
 /* 卡牌加成 → 写回 CFG */
 function mods() {
   const m = { dmg: 0, rate: 0, mag: 0, reload: 0, spread: 0, hp: 0, regen: 0, regenDelay: 0,
-    speed: 0, core: 0, ads: 0, healKill: 0, scoreKill: 0, recoil: 0 };
+    speed: 0, core: 0, ads: 0, healKill: 0, scoreKill: 0, recoil: 0,
+    crit: 0, pierce: 0, lifesteal: 0 };
   for (const id in DECK) {
     const c = CARDS.find(x => x.id === id);
     if (!c) continue;
@@ -1613,6 +1651,9 @@ function applyStats(keepAmmo) {
   CFG.coreMul = 3.0 + m.core;
   CFG.adsFov = CFG.fov * old.ads * (1 - Math.min(.8, m.ads));
   CFG.recoil = 1 + m.recoil;
+  CFG.crit = Math.min(.6, m.crit);
+  CFG.pierce = Math.min(3, Math.floor(m.pierce));
+  CFG.lifesteal = Math.min(.4, m.lifesteal);
   P.hp = clamp(P.hp, 1, CFG.maxHp);
   const s = SLOTS[curSlot];
   if (!keepAmmo) s.ammo = Math.min(s.ammo, CFG.magSize);
@@ -1682,8 +1723,8 @@ function shootRay(origin, dir, dmg, opts) {
   opts = opts || {};
   const maxD = 190;
   const wall = wallRay(origin, dir, maxD);
-  let best = wall ? wall.distance : maxD;
-  let hitEnemy = null, hitPart = 'body', hitPoint = null;
+  const wallD = wall ? wall.distance : maxD;
+  const hits = [];
 
   for (const e of ENEMIES) {
     if (!e.alive) continue;
@@ -1691,24 +1732,39 @@ function shootRay(origin, dir, dmg, opts) {
     const head = new T.Vector3(base.x, base.y + e.headY, base.z);
     const body = new T.Vector3(base.x, base.y + e.bodyY, base.z);
     const core = new T.Vector3(base.x, base.y + e.coreY, base.z);
+    let best = Infinity, part = 'body';
     let t = raySphere(origin, dir, head, .3);
-    if (t > 0 && t < best) { best = t; hitEnemy = e; hitPart = 'head'; }
+    if (t > 0 && t < best) { best = t; part = 'head'; }
     t = raySphere(origin, dir, core, .3);
-    if (e.armor <= 0 && t > 0 && t < best) { best = t; hitEnemy = e; hitPart = 'core'; }
+    if (e.armor <= 0 && t > 0 && t < best) { best = t; part = 'core'; }
     t = raySphere(origin, dir, body, .55);
-    if (t > 0 && t < best) { best = t; hitEnemy = e; hitPart = 'body'; }
+    if (t > 0 && t < best) { best = t; part = 'body'; }
+    if (best < wallD) hits.push({ e, part, t: best });
   }
-  hitPoint = origin.clone().addScaledVector(dir, best);
-  if (hitEnemy) {
-    let d = dmg;
-    if (hitPart === 'head') d *= CFG.headMul;
-    if (hitPart === 'core') d *= CFG.coreMul;
-    damageEnemy(hitEnemy, d, hitPart, hitPoint);
-  } else if (wall) {
-    spawnSpark(hitPoint, 3, 0xffcf7a);
+  hits.sort((a, b) => a.t - b.t);
+
+  const pierce = opts.noPierce ? 0 : (CFG.pierce || 0);
+  const used = hits.slice(0, 1 + pierce);
+  let firstPoint = null, firstEnemy = null, firstPart = 'body';
+
+  used.forEach((h, idx) => {
+    const p = origin.clone().addScaledVector(dir, h.t);
+    let d = dmg * Math.pow(.72, idx);          // 穿透后逐层衰减
+    if (h.part === 'head') d *= CFG.headMul;
+    if (h.part === 'core') d *= CFG.coreMul;
+    let crit = false;
+    if (CFG.crit > 0 && Math.random() < CFG.crit) { d *= 2; crit = true; }
+    if (idx === 0) { firstPoint = p; firstEnemy = h.e; firstPart = h.part; }
+    damageEnemy(h.e, d, h.part, p, crit);
+  });
+
+  const point = firstPoint || origin.clone().addScaledVector(dir, wallD);
+  if (!firstEnemy && wall) {
+    spawnSpark(point, 3, 0xffcf7a);
     sfx('clang');
   }
-  return { point: hitPoint, enemy: hitEnemy, part: hitPart, dist: best };
+  return { point, enemy: firstEnemy, part: firstPart,
+    dist: used.length ? used[0].t : wallD, hits: used.length };
 }
 
 /* ------------------------------ 开火 ------------------------------ */
@@ -1865,7 +1921,7 @@ function spawnEnemy(type, pos) {
   return e;
 }
 
-function damageEnemy(e, dmg, part, point) {
+function damageEnemy(e, dmg, part, point, crit) {
   if (!e.alive) return;
   if (e.armor > 0 && part !== 'core') {
     const absorb = Math.min(e.armor, dmg * .85);
@@ -1875,8 +1931,11 @@ function damageEnemy(e, dmg, part, point) {
   }
   e.hp -= dmg;
   e.hitFlash = .12;
-  spawnSpark(point, part === 'core' ? 7 : 3, part === 'core' ? 0x66ffd0 : 0xffb14a);
-  sfx(part === 'core' ? 'crit' : 'hit');
+  spawnSpark(point, crit ? 9 : part === 'core' ? 7 : 3, crit ? 0x7de0ff : part === 'core' ? 0x66ffd0 : 0xffb14a);
+  sfx(crit || part === 'core' ? 'crit' : 'hit');
+  if (crit) ST.score += 10;
+  const m = mods();
+  if (m.lifesteal > 0) P.hp = Math.min(CFG.maxHp, P.hp + dmg * m.lifesteal);
   if (part === 'head' || part === 'core') ST.score += 15;
   if (e.hp <= 0) killEnemy(e, part);
   updateBar(e);
