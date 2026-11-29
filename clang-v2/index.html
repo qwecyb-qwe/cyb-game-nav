@@ -362,6 +362,13 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;heigh
   background:#36c6ac;vertical-align:middle;box-shadow:0 0 6px #36c6ac}
 #netChip.warn:before{background:var(--red);box-shadow:0 0 6px var(--red)}
 body.touch #netChip{top:calc(62px + env(safe-area-inset-top))}
+
+/* 事件条与 BOSS 血条 */
+#evChip{position:absolute;left:50%;top:112px;transform:translateX(-50%);padding:5px 14px;background:#e2654e;color:#0d0b0a;font-weight:800;font-size:12.5px;letter-spacing:.06em;border:2px solid #0d0b0a;box-shadow:3px 3px 0 #0d0b0a}
+#bossBar{position:absolute;left:50%;top:62px;transform:translateX(-50%);width:min(620px,62vw);padding:8px 12px 10px;background:rgba(13,11,10,.92);border:2px solid #0d0b0a}
+#bossBar .bn{color:#f3ead6;font-size:12px;font-weight:800;letter-spacing:.08em;margin-bottom:6px}
+#bossBar .bb{height:10px;background:#2a2320;border:1px solid #4a4038}
+#bossBar .bb i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#f0b429,#e2654e);transition:width .12s linear}
 </style>
 </head>
 <body>
@@ -379,19 +386,20 @@ body.touch #netChip{top:calc(62px + env(safe-area-inset-top))}
       <div class="hMain">
         <div class="hLine">SCRAP · SHOOT · SURVIVE</div>
         <div class="hCols">
-          <div><b>01 / 军械</b><span><i id="mGunCount">31</i> 把真实参数枪械，4 槽位随战局切换。</span></div>
-          <div><b>02 / 改装</b><span><i id="mCardCount">50</i> 张改装卡，清波三选一，同类叠三层。</span></div>
-          <div><b>03 / 拆机</b><span>打穿护甲，核心暴露，伤害三倍起。</span></div>
+          <div><b>01 / 军械</b><span><i id="mGunCount">4</i> 把枪：手枪 / 冲锋枪 / 霰弹枪 / G43。</span></div>
+          <div><b>02 / 改装</b><span><i id="mCardCount">95</i> 张改装卡，清关三选一，同类叠三层。</span></div>
+          <div><b>03 / 试炼</b><span>30 关 + 无尽 · 6 个 Boss · 6 种特殊事件。</span></div>
         </div>
       </div>
     </div>
     <div class="mDir">
-      <div class="mDirHead"><b>SITE DIRECTORY</b><span id="mBest">最高波次 0</span></div>
-      <button class="dirRow pri" id="btnDeploy"><span class="no">00</span><span class="lb">出击</span><span class="en">DEPLOY</span><span class="ar">▸</span></button>
-      <button class="dirRow" id="btnArsenal"><span class="no">01</span><span class="lb">军械库</span><span class="en">ARMORY</span><span class="ar">▸</span></button>
-      <button class="dirRow" id="btnCodex"><span class="no">02</span><span class="lb">卡牌库</span><span class="en">CODEX</span><span class="ar">▸</span></button>
-      <button class="dirRow" id="btnSettings"><span class="no">03</span><span class="lb">设置</span><span class="en">SETTINGS</span><span class="ar">▸</span></button>
-      <button class="dirRow" id="btnHelp"><span class="no">04</span><span class="lb">操作</span><span class="en">CONTROLS</span><span class="ar">▸</span></button>
+      <div class="mDirHead"><b>SITE DIRECTORY</b><span id="mBest">最高关卡 0</span></div>
+      <button class="dirRow pri" id="btnDeploy"><span class="no">00</span><span class="lb">出击</span><span class="en">DEPLOY · SOLO</span><span class="ar">▸</span></button>
+      <button class="dirRow" id="btnNet"><span class="no">01</span><span class="lb">联机</span><span class="en">CO-OP · ONLINE</span><span class="ar">▸</span></button>
+      <button class="dirRow" id="btnArsenal"><span class="no">02</span><span class="lb">军械库</span><span class="en">ARMORY · 4 GUNS</span><span class="ar">▸</span></button>
+      <button class="dirRow" id="btnCodex"><span class="no">03</span><span class="lb">卡牌库</span><span class="en">CODEX</span><span class="ar">▸</span></button>
+      <button class="dirRow" id="btnSettings"><span class="no">04</span><span class="lb">设置</span><span class="en">SETTINGS</span><span class="ar">▸</span></button>
+      <button class="dirRow" id="btnHelp"><span class="no">05</span><span class="lb">操作</span><span class="en">CONTROLS</span><span class="ar">▸</span></button>
     </div>
     <div class="loadout" id="loadoutBar"></div>
     <div class="mFoot">
@@ -403,7 +411,9 @@ body.touch #netChip{top:calc(62px + env(safe-area-inset-top))}
   <!-- ================= HUD ================= -->
   <div id="hud" class="hidden">
     <div id="cardsRow"></div>
-    <div id="waveBox" class="hbox"><div class="w1" id="waveNum">波次 1</div><div class="w2" id="waveLeft">剩余 0</div></div>
+    <div id="waveBox" class="hbox"><div class="w1" id="waveNum">第 1 关</div><div class="w2" id="waveLeft">剩余 0</div></div>
+    <div id="evChip" class="hbox hidden"></div>
+    <div id="bossBar" class="hbox hidden"><div class="bn" id="bossName">BOSS</div><div class="bb"><i id="bossFill"></i></div></div>
     <div id="scoreBox" class="hbox"><div class="s1" id="scoreNum">0</div><div class="s2" id="killsNum">击杀 0</div></div>
     <div id="mates"></div>
     <div id="netChip" class="hbox hidden"></div>
@@ -441,7 +451,7 @@ body.touch #netChip{top:calc(62px + env(safe-area-inset-top))}
   <!-- ================= DRAFT ================= -->
   <div id="draft" class="overlay hidden">
     <div class="dh">改装卡牌</div>
-    <div class="ds" id="draftInfo">波次清空 · 三选一 · 可叠加</div>
+    <div class="ds" id="draftInfo">关卡清空 · 三选一 · 可叠加</div>
     <div id="draftList"></div>
     <button class="skip" id="draftSkip">跳过 SKIP</button>
   </div>
@@ -488,7 +498,7 @@ body.touch #netChip{top:calc(62px + env(safe-area-inset-top))}
       <div class="paperBox" style="color:#171310;font-size:12.5px;line-height:1.75">
         <b>电脑：</b>WASD 移动 · 鼠标转向 · 左键射击 · 右键瞄准 · Shift 疾跑 · 空格跳 · R 换弹 · 1–4 换枪 · 滚轮换枪 · Esc 暂停<br>
         <b>手机：</b>左摇杆移动 · 右半屏拖动转向 · 开火/瞄准/换弹/跳跃/换枪按钮 · 双指可边跑边打<br>
-        <b>规则：</b>清空一波 → 三选一改装卡 → 下一波更强。敌人护甲打穿后核心暴露，核心伤害 ×3 起。
+        <b>规则：</b>清空一关 → 三选一改装卡 → 下一关更强；30 关后进无尽。敌人护甲打穿后核心暴露，核心伤害 ×3 起。
       </div>
       <div class="netbox" style="margin-top:12px"><div class="nb">联机说明</div>
         <code>单机 / 同机多标签（BroadcastChannel）/ 联机（WebSocket 地址 + 房间号）。<br>后端协议见部署页底部，附赠 relay-server.js 可直接 wrangler/node 跑。</code></div>
@@ -585,6 +595,7 @@ const GUNS = [
 {id:'vector',zh:'Vector 冲锋',en:'KRISS VECTOR .45',cls:'smg',cal:'.45 ACP',rpm:1100,mag:25,dmg:20,rl:1.9,sp:1.05,ads:0.7,auto:1,len:0.42,mt:'smg',opt:'reddot',wt:0.85},
 {id:'bizon',zh:'PP-19 野牛',en:'PP-19 BIZON',cls:'smg',cal:'9×18mm PM',rpm:700,mag:64,dmg:17,rl:2.4,sp:1.4,ads:0.74,auto:1,len:0.48,mt:'helix',opt:'iron',wt:0.9},
 {id:'mpx',zh:'MPX 冲锋',en:'SIG MPX',cls:'smg',cal:'9×19mm Para',rpm:850,mag:30,dmg:19,rl:1.8,sp:1.1,ads:0.7,auto:1,len:0.44,mt:'smg',opt:'holo',wt:0.8},
+{id:'g43',zh:'G43 半自动步枪',en:'GEWEHR 43',cls:'ar',cal:'7.92×57mm Mauser',rpm:420,mag:10,dmg:74,rl:3.0,sp:0.55,ads:0.5,auto:0,len:0.74,mt:'stanag',opt:'scope',wt:1.3},
 {id:'glock17',zh:'Glock 17 手枪',en:'GLOCK 17 GEN5',cls:'pistol',cal:'9×19mm Para',rpm:550,mag:17,dmg:18,rl:1.5,sp:1.5,ads:0.8,auto:0,len:0.24,mt:'pistol',opt:'iron',wt:0.5},
 {id:'m1911',zh:'M1911A1 手枪',en:'M1911A1',cls:'pistol',cal:'.45 ACP',rpm:450,mag:7,dmg:31,rl:1.6,sp:1.6,ads:0.82,auto:0,len:0.25,mt:'pistol',opt:'iron',wt:0.55},
 {id:'deagle',zh:'沙漠之鹰 .50',en:'DESERT EAGLE .50AE',cls:'pistol',cal:'.50 AE',rpm:300,mag:7,dmg:56,rl:2.0,sp:1.9,ads:0.8,auto:0,len:0.3,mt:'pistol',opt:'reddot',wt:0.75},
@@ -1947,11 +1958,13 @@ async function loadOriginalWorld() {
 
 /* ------------------------------ 军械状态 ------------------------------ */
 const GUNS = window.GUNS, CARDS = window.CARDS, GID = window.GUN_BY_ID, BC = window.CLANG_CONTENT;
+/* 按原站介绍：只有 4 把枪 —— 手枪 / 冲锋枪 / 霰弹枪 / G43 半自动步枪 */
+const ARSENAL = ['glock17', 'mp5', 'r870', 'g43'];
 const SLOTS = [
-  { id: 'm4a1', ammo: 30, reserve: 120 },
   { id: 'glock17', ammo: 17, reserve: 68 },
+  { id: 'mp5', ammo: 30, reserve: 120 },
   { id: 'r870', ammo: 6, reserve: 24 },
-  { id: 'awm', ammo: 5, reserve: 20 }
+  { id: 'g43', ammo: 10, reserve: 40 }
 ];
 let curSlot = 0;
 let gunGroup = null, gunMuzzle = null, gunParts = null;
@@ -2206,10 +2219,38 @@ function updateWeapon(dt) {
 const ETYPES = {
   scrapper: { hp: 70, armor: 0, speed: 3.4, dmg: 12, bodyY: 1.05, headY: 1.72, coreY: 1.2, head: .4, range: 1.9, color: 0x6b4a32, core: 0x2fbfa0, scale: .9 },
   gunner: { hp: 95, armor: 30, speed: 2.9, dmg: 9, bodyY: 1.15, headY: 1.9, coreY: 1.3, head: .3, range: 14, color: 0x584231, core: 0xe05a2a, scale: 1 },
-  heavy: { hp: 240, armor: 120, speed: 2.2, dmg: 22, bodyY: 1.35, headY: 2.15, coreY: 1.45, head: .28, range: 2.6, color: 0x4a4a4a, core: 0xf0b429, scale: 1.25 }
+  heavy: { hp: 240, armor: 120, speed: 2.2, dmg: 22, bodyY: 1.35, headY: 2.15, coreY: 1.45, head: .28, range: 2.6, color: 0x4a4a4a, core: 0xf0b429, scale: 1.25 },
+  elite: { hp: 320, armor: 160, speed: 2.6, dmg: 26, bodyY: 1.4, headY: 2.2, coreY: 1.5, head: .26, range: 3.2, color: 0x7d2f22, core: 0x5ce0c0, scale: 1.35 },
+  boss: { hp: 900, armor: 260, speed: .9, dmg: 34, bodyY: 2.3, headY: 3.5, coreY: 2.6, head: .2, range: 3.4, color: 0x3c3a36, core: 0xffb14a, scale: 2.4 }
 };
-function spawnEnemy(type, pos) {
-  const t = ETYPES[type];
+
+/* 原站介绍的 30 关 + 无尽、6 个 Boss、6 种特殊关卡事件 */
+const LEVEL_MAX = 30;
+const BOSSES = [
+  { zh: '屠宰机', en: 'THE BUTCHER', hp: 1000, sp: .9, dmg: 34, tip: '正面刀刃挡伤害 · 绕到背后打散热口' },
+  { zh: '督军', en: 'THE WARLORD', hp: 1250, sp: .7, dmg: 30, tip: '扇形弹幕贴胸口 · 蹲下或滑铲钻过去' },
+  { zh: '攻城锤', en: 'SIEGE RAM', hp: 1500, sp: 1.5, dmg: 40, tip: '地上红线＝要冲了 · 往两侧闪开' },
+  { zh: '巢母', en: 'BROODMOTHER', hp: 1750, sp: .6, dmg: 26, tip: '舱门一开就放无人机 · 先清小的' },
+  { zh: '轰鸣者', en: 'RUMBLER', hp: 2100, sp: .55, dmg: 36, tip: '砸地冲击波贴地 · 看准了起跳' },
+  { zh: '未完工的机器', en: 'THE UNFINISHED', hp: 2600, sp: .6, dmg: 44, tip: '每次大招后弱点发光 · 趁这时打' }
+];
+const EVENTS = [
+  { k: 'sandstorm', zh: '沙尘暴', en: 'SANDSTORM', d: '能见度很低 · 顺风快逆风慢 · 近战机器更多' },
+  { k: 'lockdown', zh: '封锁区', en: 'LOCKDOWN', d: '三面封锁 · 敌人只从一个方向涌来' },
+  { k: 'elite', zh: '精英潮', en: 'ELITE WAVE', d: '精英大量出现 · 普通机器变少' },
+  { k: 'timed', zh: '限时清场', en: 'TIMED CLEAR', d: '限时内清完 · 额外一次选卡' },
+  { k: 'double', zh: '双倍补给', en: 'DOUBLE SUPPLIES', d: '掉落翻倍 · 敌人多四成' },
+  { k: 'signal', zh: '信号区', en: 'SIGNAL ZONE', d: '进入黄黑光幕内作战 · 出界会掉血' }
+];
+function levelEvent(n) {
+  if (n < 3 || n % 5 === 0) return null;
+  return EVENTS[(n * 5 + 2) % EVENTS.length];
+}
+function spawnEnemy(type, pos, opt) {
+  const base = ETYPES[type];
+  const o = opt || {};
+  const t = Object.assign({}, base, o.stats || {});
+  const hpMul = o.hpMul || 1, dmgMul = o.dmgMul || 1;
   const g = new T.Group();
   const mBody = new T.MeshStandardMaterial({ color: t.color, roughness: .75, metalness: .35 });
   const mDark = new T.MeshStandardMaterial({ color: 0x211f1c, roughness: .8, metalness: .4 });
@@ -2248,8 +2289,9 @@ function spawnEnemy(type, pos) {
   g.scale.set(1, .01, 1);
   scene.add(g);
   const e = {
-    g, type, t, alive: true, hp: t.hp * (1 + (ST.wave - 1) * .12), maxHp: t.hp * (1 + (ST.wave - 1) * .12),
-    armor: t.armor, maxArmor: t.armor, speed: t.speed, dmg: t.dmg,
+    g, type, t, alive: true, isBoss: !!o.boss, bossDef: o.boss || null, isElite: !!o.elite,
+    hp: t.hp * hpMul * (1 + (ST.wave - 1) * .10), maxHp: t.hp * hpMul * (1 + (ST.wave - 1) * .10),
+    armor: t.armor * hpMul, maxArmor: t.armor * hpMul, speed: t.speed, dmg: t.dmg * dmgMul,
     bodyY: t.bodyY, headY: t.headY, coreY: t.coreY,
     cool: rand(0, 1), phase: rand(0, 6.28), barFg, barBg, spawnT: .55, hitFlash: 0,
     vy: 0
@@ -2271,6 +2313,7 @@ function damageEnemy(e, dmg, part, point, crit) {
   spawnSpark(point, crit ? 9 : part === 'core' ? 7 : 3, crit ? 0x7de0ff : part === 'core' ? 0x66ffd0 : 0xffb14a);
   sfx(crit || part === 'core' ? 'crit' : 'hit');
   if (crit) ST.score += 10;
+  if (e.hp <= 0 && ST.doubleDrop) { P.hp = Math.min(CFG.maxHp, P.hp + 5); }
   const m = mods();
   if (m.lifesteal > 0) P.hp = Math.min(CFG.maxHp, P.hp + dmg * m.lifesteal);
   if (part === 'head' || part === 'core') ST.score += 15;
@@ -2383,16 +2426,71 @@ function hurtPlayer(dmg, from) {
   if (P.hp <= 0) { P.hp = 0; gameOver(); }
 }
 
-/* ------------------------------ 波次 ------------------------------ */
+/* ------------------------------ 关卡 / 特殊事件 ------------------------------ */
+function levelTitle(n) {
+  if (n > LEVEL_MAX) return '无尽 ' + (n - LEVEL_MAX);
+  return '第 ' + n + ' 关';
+}
+function applyLevelEnv(ev) {
+  if (scene.fog) scene.fog.density = ev && ev.k === 'sandstorm' ? .030 : .0095;
+}
 function startWave(n) {
   ST.wave = n;
-  ST.waveSpawnTotal = Math.round(4 + n * 2.2 + (n % 5 === 0 ? 3 : 0));
+  const bossIdx = n % 5 === 0 ? Math.min(BOSSES.length - 1, (n / 5 - 1) % BOSSES.length) : -1;
+  const isBoss = bossIdx >= 0;
+  const ev = isBoss ? null : levelEvent(n);
+  ST.ev = ev ? ev.k : null;
+  ST.evName = ev ? ev.zh : '';
+  ST.evDesc = ev ? ev.d : '';
+  ST.timeLimit = ev && ev.k === 'timed' ? Math.max(40, 95 - n) : 0;
+  ST.fightTime = 0;
+  ST.timedOut = false;
+  ST.signal = ev && ev.k === 'signal' ? { x: 0, z: 0, r: 26 } : null;
+  ST.doubleDrop = !!(ev && ev.k === 'double');
+  applyLevelEnv(ev);
+
+  let spawns = SPAWNS;
+  if (ev && ev.k === 'lockdown') {
+    const dirs = [[0, -1], [0, 1], [-1, 0], [1, 0]];
+    ST.lockDir = (n * 3) % 4;
+    const d = dirs[ST.lockDir];
+    const pick = SPAWNS.filter(p => (d[0] ? p.x * d[0] > 5 : p.z * d[1] > 5));
+    if (pick.length >= 3) spawns = pick;
+  }
+  ST.activeSpawns = spawns;
+  ST.waveSpawnTotal = isBoss ? 4 : Math.round((4 + n * 1.5) * (ST.doubleDrop ? 1.4 : 1));
   spawnQueue = ST.waveSpawnTotal;
-  ST.waveSpawnT = 0;
+  ST.waveSpawnT = .8;
   ST.waveClearing = false;
-  banner('WAVE ' + n, n % 5 === 0 ? 'BOSS WAVE · 重型单位进场' : 'SCRAP & SHOOT');
-  sfx('wave');
+  ST.bossSpawned = false;
+  ST.waveLeft = spawnQueue;
+  ST.bossName = '';
   hudStats();
+  sfx('wave');
+
+  if (isBoss) {
+    const B = BOSSES[bossIdx];
+    ST.bossName = B.zh;
+    banner('BOSS · ' + B.zh, B.tip);
+    hudStats();
+    setTimeout(() => { if (ST.state === 'playing' && !ST.bossSpawned) spawnBoss(B); }, 1000);
+  } else {
+    const tag = (n > LEVEL_MAX ? 'ENDLESS ' + (n - LEVEL_MAX) : 'LEVEL ' + n);
+    banner(tag, ev ? ev.zh + ' · ' + ev.d : 'SCRAP & SHOOT');
+  }
+}
+function spawnBoss(B) {
+  const a = Math.random() * 6.28;
+  const p = new T.Vector3(Math.cos(a) * 18, 0, Math.sin(a) * 18);
+  const e = spawnEnemy('boss', p, {
+    boss: B,
+    stats: { speed: B.sp, dmg: B.dmg, color: 0x3c3a36, range: 3.4 },
+    hpMul: B.hp / 900,
+    dmgMul: B.dmg / 34
+  });
+  e.name = B.zh;
+  ST.bossSpawned = true;
+  toast('BOSS · ' + B.zh + ' 进场', 1800);
 }
 function updateWave(dt) {
   if (ST.state !== 'playing') return;
@@ -2401,15 +2499,29 @@ function updateWave(dt) {
     if (ST.waveSpawnT <= 0) {
       ST.waveSpawnT = rand(.45, .95);
       spawnQueue--;
-      const p = SPAWNS[(Math.random() * SPAWNS.length) | 0].clone();
+      const src = (ST.activeSpawns && ST.activeSpawns.length) ? ST.activeSpawns : SPAWNS;
+      const p = src[(Math.random() * src.length) | 0].clone();
       p.x += rand(-3, 3); p.z += rand(-3, 3);
       let type = 'scrapper';
       const r = Math.random();
-      if (ST.wave >= 2 && r > .45) type = 'gunner';
-      if (ST.wave >= 4 && r > .82) type = 'heavy';
+      if (ST.wave >= 2 && r > .42) type = 'gunner';
+      if (ST.wave >= 4 && r > .80) type = 'heavy';
+      if (ST.ev === 'elite' && r > .5) type = 'elite';
       if (ST.wave % 5 === 0 && spawnQueue === 0) type = 'heavy';
-      spawnEnemy(type, p);
+      spawnEnemy(type, p, { elite: type === 'elite' });
     }
+  }
+  if (ST.timeLimit) {
+    ST.fightTime += dt;
+    if (ST.fightTime >= ST.timeLimit && !ST.timedOut) {
+      ST.timedOut = true;
+      hurtPlayer(24, null);
+      toast('限时清场超时 · 扣 24 生命', 1800);
+    }
+  }
+  if (ST.signal) {
+    const dx = P.pos.x - ST.signal.x, dz = P.pos.z - ST.signal.z;
+    if (Math.hypot(dx, dz) > ST.signal.r) hurtPlayer(dt * 5, null);
   }
   const alive = ENEMIES.filter(e => e.alive).length;
   ST.waveLeft = spawnQueue + alive;
@@ -2442,7 +2554,7 @@ function openDraft() {
   draftCards = pickCards(3);
   $('draft').classList.remove('hidden');
   $('hud').classList.add('hidden');
-  $('draftInfo').textContent = `第 ${ST.wave} 波清空 · 三选一 · 同类最多叠 3 层`;
+  $('draftInfo').textContent = `${levelTitle(ST.wave)} 清空 · 三选一 · 同类最多叠 3 层${ST.timeLimit ? ' · 限时完成' : ''}`;
   const list = $('draftList');
   list.innerHTML = '';
   draftCards.forEach((c, i) => {
@@ -2497,11 +2609,28 @@ function hudWeapon() {
   $('ammoWrap').style.opacity = isReloading ? .6 : 1;
 }
 function hudStats() {
-  $('waveNum').textContent = '波次 ' + ST.wave;
-  $('waveLeft').textContent = (ST.waveClearing ? '清空中' : '剩余 ' + (ST.waveLeft || 0));
+  $('waveNum').textContent = levelTitle(ST.wave);
+  $('waveLeft').textContent = ST.timeLimit
+    ? '限时 ' + Math.max(0, Math.ceil(ST.timeLimit - ST.fightTime)) + 's'
+    : (ST.waveClearing ? '清空中' : '剩余 ' + (ST.waveLeft || 0));
   $('scoreNum').textContent = ST.score;
   $('killsNum').textContent = '击杀 ' + ST.kills;
+  const chip = $('evChip');
+  if (chip) {
+    if (ST.ev || ST.signal) { chip.classList.remove('hidden'); chip.textContent = (ST.evName || '信号区') + ' · ' + (ST.evDesc || '出界掉血'); }
+    else chip.classList.add('hidden');
+  }
+  const bb = $('bossBar');
+  if (bb) {
+    const boss = ENEMIES.find(e => e.alive && e.isBoss);
+    if (boss) {
+      bb.classList.remove('hidden');
+      $('bossName').textContent = 'BOSS · ' + (boss.name || '') + (boss.tier ? ' · 第 ' + (boss.tier + 1) + ' 轮' : '');
+      $('bossFill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%';
+    } else bb.classList.add('hidden');
+  }
 }
+
 function hudVitals() {
   const k = clamp(P.hp / CFG.maxHp, 0, 1);
   $('hpBar').firstElementChild.style.width = (k * 100) + '%';
@@ -2565,8 +2694,10 @@ function renderArsenal() {
   tabs.querySelectorAll('.tab').forEach(el => el.addEventListener('click', () => { arsFilter = el.dataset.k; renderArsenal(); }));
 
   const list = $('arsList');
-  const gg = GUNS.filter(g => arsFilter === 'all' || g.cls === arsFilter);
+  const gg = GUNS.filter(g => ARSENAL.includes(g.id));
   const eqIds = SLOTS.map(s => s.id);
+  // 原站设定：只有 4 把枪，军械库不再放开其它枪
+
   list.innerHTML = gg.map(g => {
     const dmgW = clamp((g.dmg * (g.pellets || 1)) / 120, .05, 1);
     const rateW = clamp(g.rpm / 1100, .05, 1);
@@ -2580,6 +2711,7 @@ function renderArsenal() {
   }).join('');
   list.querySelectorAll('.gc').forEach(el => el.addEventListener('click', () => {
     const id = el.dataset.id;
+    if (!ARSENAL.includes(id)) { toast('原站只配了 4 把枪', 1200); return; }
     SLOTS[curSlot] = { id, ammo: GID[id].mag, reserve: GID[id].mag * 4 };
     setSlot(curSlot, true);
     renderArsenal(); renderLoadout(); sfx('reload');
@@ -2810,7 +2942,7 @@ function gameOver() {
   $('gameover').classList.remove('hidden');
   const m = Math.round(60000 / 1000);
   $('goStats').innerHTML = `
-    <div><b>${ST.wave}</b><span>抵达波次</span></div>
+    <div><b>${ST.wave}</b><span>抵达关卡</span></div>
     <div><b>${ST.kills}</b><span>拆解数</span></div>
     <div><b>${ST.score}</b><span>得分</span></div>
     <div><b>${Object.keys(DECK).length}</b><span>改装卡</span></div>`;
@@ -2834,8 +2966,8 @@ function toMenu() {
   $('gameover').classList.add('hidden');
   $('hud').classList.add('hidden');
   $('menu').classList.remove('hidden');
-  $('mBest').textContent = '最高波次 ' + ST.best;
-  if ($('mGunCount')) $('mGunCount').textContent = GUNS.length;
+  $('mBest').textContent = '最高关卡 ' + ST.best;
+  if ($('mGunCount')) $('mGunCount').textContent = ARSENAL.length;
   if ($('mCardCount')) $('mCardCount').textContent = CARDS.length;
   netClose();
   netChip('');
@@ -2847,8 +2979,8 @@ function toMenu() {
 function initUI() {
   renderLoadout(); renderArsenal(); renderCodex();
   try { ST.best = +(localStorage.getItem('clang.best') || 0); } catch (e) {}
-  $('mBest').textContent = '最高波次 ' + ST.best;
-  if ($('mGunCount')) $('mGunCount').textContent = GUNS.length;
+  $('mBest').textContent = '最高关卡 ' + ST.best;
+  if ($('mGunCount')) $('mGunCount').textContent = ARSENAL.length;
   if ($('mCardCount')) $('mCardCount').textContent = CARDS.length;
 
   const show = id => { $(id).classList.remove('hidden'); sfx('ui'); };
@@ -2862,7 +2994,8 @@ function initUI() {
   $('settingsClose').onclick = () => hide('settings');
   $('btnHelp').onclick = () => show('help');
   $('helpClose').onclick = () => hide('help');
-  $('btnDeploy').onclick = () => { show('deploy'); $('deployStatus').textContent = '单机模式不需要后端；联机填 wss 地址即可。'; };
+  $('btnDeploy').onclick = () => { $('netMode').value = 'solo'; startGame(); };
+  if ($('btnNet')) $('btnNet').onclick = () => { show('deploy'); $('deployStatus').textContent = '联机要一个 wss 中继 + 房间号；同机多标签选 LOCAL 不用后端。'; };
   $('deployClose').onclick = () => hide('deploy');
 
   VAN_SLOT = 0;
@@ -3023,7 +3156,7 @@ function boot() {
   try {
     localStorage.setItem('clang.settings', JSON.stringify({ quality: ST.quality, bloom: ST.bloom, fov: CFG.fov, sens: ST.sens }));
   } catch (e) {}
-  window.__CLANG = { ST, P, CFG, COL, SLOTS, DECK, ENEMIES, INPUT, setSlot, tryShoot, startGame, netInit, GUNS, CARDS, camera, scene, renderer, damageEnemy, openDraft, spawnEnemy, SPAWNS, applyStats, netSend,
+  window.__CLANG = { ST, P, CFG, COL, SLOTS, startWave, spawnBoss, DECK, ENEMIES, INPUT, setSlot, tryShoot, startGame, netInit, GUNS, CARDS, camera, scene, renderer, damageEnemy, openDraft, spawnEnemy, SPAWNS, applyStats, netSend,
     applyViewport, peers: () => Object.keys(PEERKIT), debugClear: () => { spawnQueue = 0; ENEMIES.forEach(e => { if (e.alive) damageEnemy(e, 9999, 'core', e.g.position.clone()); }); } };
   $('loading') && $('loading').remove();
   console.log('[CLANG V2] ready · ' + GUNS.length + ' guns · ' + CARDS.length + ' cards · bloom pipeline on');
