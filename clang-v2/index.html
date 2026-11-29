@@ -1559,19 +1559,20 @@ function move(dt) {
   // 轴向推进 + 碰撞
   const r = CFG.radius;
   p.pos.x += p.vel.x * dt;
-  for (const c of COL) {
-    if (p.pos.y - CFG.eye > c.y1 - .1) continue;
-    if (p.pos.x > c.x0 - r && p.pos.x < c.x1 + r && p.pos.z > c.z0 - r && p.pos.z < c.z1 + r) {
-      p.pos.x = p.vel.x > 0 ? c.x0 - r : c.x1 + r;
-      p.vel.x = 0;
-    }
-  }
   p.pos.z += p.vel.z * dt;
+  // 最小穿透推出：沿重叠更小的一侧弹出，避免从盒子里被甩到身后
   for (const c of COL) {
     if (p.pos.y - CFG.eye > c.y1 - .1) continue;
-    if (p.pos.x > c.x0 - r && p.pos.x < c.x1 + r && p.pos.z > c.z0 - r && p.pos.z < c.z1 + r) {
-      p.pos.z = p.vel.z > 0 ? c.z0 - r : c.z1 + r;
-      p.vel.z = 0;
+    const dxl = p.pos.x - (c.x0 - r), dxr = (c.x1 + r) - p.pos.x;
+    const dzl = p.pos.z - (c.z0 - r), dzr = (c.z1 + r) - p.pos.z;
+    const px = Math.min(dxl, dxr), pz = Math.min(dzl, dzr);
+    if (px <= 0 || pz <= 0) continue;
+    if (px < pz) {
+      if (dxl < dxr) { p.pos.x -= px; if (p.vel.x > 0) p.vel.x = 0; }
+      else { p.pos.x += px; if (p.vel.x < 0) p.vel.x = 0; }
+    } else {
+      if (dzl < dzr) { p.pos.z -= pz; if (p.vel.z > 0) p.vel.z = 0; }
+      else { p.pos.z += pz; if (p.vel.z < 0) p.vel.z = 0; }
     }
   }
   p.pos.y += p.vel.y * dt;
@@ -1616,6 +1617,21 @@ function updateCamera() {
   camera.rotateZ(Math.sin(p.bob) * .012 * p.bobAmp + (p.ads > .5 ? 0 : 0));
   const baseFov = lerp(CFG.fov, CFG.adsFov, p.ads);
   if (Math.abs(camera.fov - baseFov) > .05) { camera.fov = baseFov; camera.updateProjectionMatrix(); }
+}
+
+/* 找一块没有碰撞盒的空地：先验目标点，再按环带向外扫 */
+function freeSpot(x, z, r) {
+  r = r || (CFG.radius + .35);
+  const ok = (X, Z) => !COL.some(c => c.y1 > 1.6 && X > c.x0 - r && X < c.x1 + r && Z > c.z0 - r && Z < c.z1 + r);
+  if (ok(x, z)) return { x, z };
+  for (let rad = 1.5; rad <= 32; rad += 1.5) {
+    for (let i = 0; i < 16; i++) {
+      const a = i / 16 * Math.PI * 2;
+      const X = x + Math.cos(a) * rad, Z = z + Math.sin(a) * rad;
+      if (Math.abs(X) < 47 && Math.abs(Z) < 47 && ok(X, Z)) return { x: X, z: Z };
+    }
+  }
+  return { x, z };
 }
 
 /* ------------------------------ 输入绑定 ------------------------------ */
@@ -2221,7 +2237,7 @@ const ETYPES = {
   gunner: { hp: 95, armor: 30, speed: 2.9, dmg: 9, bodyY: 1.15, headY: 1.9, coreY: 1.3, head: .3, range: 14, color: 0x584231, core: 0xe05a2a, scale: 1 },
   heavy: { hp: 240, armor: 120, speed: 2.2, dmg: 22, bodyY: 1.35, headY: 2.15, coreY: 1.45, head: .28, range: 2.6, color: 0x4a4a4a, core: 0xf0b429, scale: 1.25 },
   elite: { hp: 320, armor: 160, speed: 2.6, dmg: 26, bodyY: 1.4, headY: 2.2, coreY: 1.5, head: .26, range: 3.2, color: 0x7d2f22, core: 0x5ce0c0, scale: 1.35 },
-  boss: { hp: 900, armor: 260, speed: .9, dmg: 34, bodyY: 2.3, headY: 3.5, coreY: 2.6, head: .2, range: 3.4, color: 0x3c3a36, core: 0xffb14a, scale: 3.2 }
+  boss: { hp: 900, armor: 260, speed: .9, dmg: 34, bodyY: 2.6, headY: 3.85, coreY: 2.95, head: .34, range: 3.4, color: 0x9d9686, core: 0xffb14a, scale: 1 }
 };
 
 /* 原站介绍的 30 关 + 无尽、6 个 Boss、6 种特殊关卡事件 */
@@ -2254,29 +2270,98 @@ function spawnEnemy(type, pos, opt) {
   const g = new T.Group();
   const mBody = new T.MeshStandardMaterial({ color: t.color, roughness: .75, metalness: .35 });
   const mDark = new T.MeshStandardMaterial({ color: 0x211f1c, roughness: .8, metalness: .4 });
-  const body = new T.Mesh(new T.BoxGeometry(.72 * t.scale, .85 * t.scale, .5 * t.scale), mBody);
-  body.position.y = t.bodyY; body.castShadow = true; g.add(body);
-  const head = new T.Mesh(new T.BoxGeometry(.36 * t.scale, .34 * t.scale, .36 * t.scale), mDark);
-  head.position.y = t.headY; head.castShadow = true; g.add(head);
-  const visor = new T.Mesh(new T.BoxGeometry(.3 * t.scale, .09, .02), new T.MeshStandardMaterial({ color: 0x110800, emissive: 0xff5a2a, emissiveIntensity: 2 }));
-  visor.position.set(0, t.headY + .02, -.19 * t.scale); g.add(visor);
-  const coreM = new T.MeshStandardMaterial({ color: 0x120f0a, emissive: t.core, emissiveIntensity: 2.4 });
-  const core = new T.Mesh(new T.SphereGeometry(.12 * t.scale, 10, 8), coreM);
-  core.position.y = t.coreY; g.add(core);
-  // 肩甲 / 腿
-  [-1, 1].forEach(s => {
-    const arm = new T.Mesh(new T.BoxGeometry(.18 * t.scale, .62 * t.scale, .2 * t.scale), mDark);
-    arm.position.set(.46 * t.scale * s, t.bodyY - .05, 0); arm.castShadow = true; g.add(arm);
-    const leg = new T.Mesh(new T.BoxGeometry(.22 * t.scale, .62 * t.scale, .24 * t.scale), mDark);
-    leg.position.set(.16 * t.scale * s, .32, 0); g.add(leg);
-  });
-  if (type === 'gunner') {
-    const rifle = new T.Mesh(new T.BoxGeometry(.09, .12, .62), mDark);
-    rifle.position.set(.3, t.bodyY + .02, -.34); g.add(rifle);
+  if (type === 'boss') {
+    // BOSS 自发光补偿：拆机场全是阴影，纯 PBR 会被压成黑影
+    mBody.color.set(0x9d9686); mBody.emissive.set(0x241d14); mBody.emissiveIntensity = 1.0;
+    mDark.color.set(0x4b463d); mDark.emissive.set(0x1a1611); mDark.emissiveIntensity = .9;
   }
-  if (type === 'heavy') {
-    const plate = new T.Mesh(new T.BoxGeometry(.82, .7, .16), new T.MeshStandardMaterial({ color: 0x7a6a52, metalness: .8, roughness: .4 }));
-    plate.position.set(0, t.bodyY + .08, -.3); g.add(plate);
+  if (type === 'boss') {
+    // 原站「未完工的机器」：4.2m 高的拼装体，露出发光胸腔 + 液压臂
+    const steel = new T.MeshStandardMaterial({ color: 0xa39a88, metalness: .85, roughness: .38, emissive: 0x1e1913, emissiveIntensity: .95 });
+    const rust = new T.MeshStandardMaterial({ color: 0x8a5a3c, metalness: .5, roughness: .62, emissive: 0x180d06, emissiveIntensity: .8 });
+    const plateDark = new T.MeshStandardMaterial({ color: 0x4a453d, metalness: .6, roughness: .55, emissive: 0x120f0b, emissiveIntensity: .75 });
+    const glow = (c, i) => new T.MeshStandardMaterial({ color: 0x1a0c00, emissive: c, emissiveIntensity: i || 3 });
+    // 腿（双支撑）
+    [-1, 1].forEach(sd => {
+      const thigh = new T.Mesh(new T.BoxGeometry(.5, 1.25, .58), plateDark);
+      thigh.position.set(.62 * sd, 1.15, 0); thigh.castShadow = true; g.add(thigh);
+      const shin = new T.Mesh(new T.BoxGeometry(.42, 1.0, .46), steel);
+      shin.position.set(.62 * sd, .42, .12); g.add(shin);
+      const foot = new T.Mesh(new T.BoxGeometry(.62, .22, .85), rust);
+      foot.position.set(.62 * sd, .12, .2); g.add(foot);
+    });
+    // 躯干 + 铆接板
+    const torso = new T.Mesh(new T.BoxGeometry(1.62, 1.3, 1.08), steel);
+    torso.position.y = 2.55; torso.castShadow = true; g.add(torso);
+    const beltPlate = new T.Mesh(new T.BoxGeometry(1.7, .26, 1.14), rust);
+    beltPlate.position.y = 1.95; g.add(beltPlate);
+    const collar = new T.Mesh(new T.BoxGeometry(1.34, .28, .92), plateDark);
+    collar.position.set(0, 3.16, 0); g.add(collar);
+    // 暴露的胸腔核心
+    const cavity = new T.Mesh(new T.BoxGeometry(.95, .72, .3), plateDark);
+    cavity.position.set(0, 2.62, -.55); g.add(cavity);
+    const ring = new T.Mesh(new T.TorusGeometry(.4, .11, 8, 20), rust);
+    ring.position.set(0, 2.62, -.62); g.add(ring);
+    const coreBig = new T.Mesh(new T.SphereGeometry(.3, 14, 12), glow(0xffa02a, 4.2));
+    coreBig.position.set(0, 2.62, -.62); g.add(coreBig);
+    const coreLight = new T.PointLight(0xffa02a, 6, 16); coreLight.position.set(0, 2.62, -.95); g.add(coreLight);
+    // 头 + 独眼
+    const helm = new T.Mesh(new T.BoxGeometry(.7, .5, .66), steel);
+    helm.position.y = 3.85; helm.castShadow = true; g.add(helm);
+    const jaw = new T.Mesh(new T.BoxGeometry(.46, .2, .5), rust);
+    jaw.position.set(0, 3.56, -.05); g.add(jaw);
+    const eye = new T.Mesh(new T.SphereGeometry(.15, 14, 12), glow(0xff5a2a, 3.8));
+    eye.position.set(0, 3.88, -.34); g.add(eye);
+    // 肩甲 + 液压臂 + 冲击锤
+    [-1, 1].forEach(sd => {
+      const pauldron = new T.Mesh(new T.BoxGeometry(.62, .5, .86), plateDark);
+      pauldron.position.set(1.02 * sd, 3.02, 0); pauldron.castShadow = true; g.add(pauldron);
+      const upper = new T.Mesh(new T.BoxGeometry(.34, 1.0, .38), steel);
+      upper.position.set(1.08 * sd, 2.3, .04); g.add(upper);
+      const fore = new T.Mesh(new T.BoxGeometry(.3, .92, .34), rust);
+      fore.position.set(1.08 * sd, 1.6, -.06); g.add(fore);
+      const piston = new T.Mesh(new T.CylinderGeometry(.05, .05, .7, 8), plateDark);
+      piston.position.set(1.24 * sd, 2.5, -.2); g.add(piston);
+      const fist = new T.Mesh(new T.BoxGeometry(.54, .46, .54), steel);
+      fist.position.set(1.08 * sd, 1.08, -.1); fist.castShadow = true; g.add(fist);
+      const lamp = new T.Mesh(new T.SphereGeometry(.08, 8, 8), glow(0xffcf6a, 2.4));
+      lamp.position.set(.5 * sd, 3.3, -.5); g.add(lamp);
+    });
+    // 头顶信号杆（原站「未完工」的标记）
+    const mast = new T.Mesh(new T.CylinderGeometry(.045, .06, 1.15, 6), rust);
+    mast.position.set(0, 4.66, .12); g.add(mast);
+    const beacon = new T.Mesh(new T.SphereGeometry(.1, 10, 8), glow(0xff7a3a, 3));
+    beacon.position.set(0, 5.25, .12); g.add(beacon);
+    // 进场补光：正面上方打一盏主光 + 两侧冷色轮廓光，避免在阴影里糊成一块
+    const key = new T.SpotLight(0xffe9c4, 20, 26, .8, .5, 1.1);
+    key.position.set(0, 9, -7); key.target.position.set(0, 2.3, 0);
+    g.add(key); g.add(key.target);
+    const rimL = new T.PointLight(0x56c2b6, 3.4, 12); rimL.position.set(-2.4, 3.4, 1.2); g.add(rimL);
+    const rimR = new T.PointLight(0xe2654e, 3.0, 12); rimR.position.set(2.4, 3.4, 1.2); g.add(rimR);
+  } else {
+    const body = new T.Mesh(new T.BoxGeometry(.72 * t.scale, .85 * t.scale, .5 * t.scale), mBody);
+    body.position.y = t.bodyY; body.castShadow = true; g.add(body);
+    const head = new T.Mesh(new T.BoxGeometry(.36 * t.scale, .34 * t.scale, .36 * t.scale), mDark);
+    head.position.y = t.headY; head.castShadow = true; g.add(head);
+    const visor = new T.Mesh(new T.BoxGeometry(.3 * t.scale, .09, .02), new T.MeshStandardMaterial({ color: 0x110800, emissive: 0xff5a2a, emissiveIntensity: 2 }));
+    visor.position.set(0, t.headY + .02, -.19 * t.scale); g.add(visor);
+    const coreM = new T.MeshStandardMaterial({ color: 0x120f0a, emissive: t.core, emissiveIntensity: 2.4 });
+    const core = new T.Mesh(new T.SphereGeometry(.12 * t.scale, 10, 8), coreM);
+    core.position.y = t.coreY; g.add(core);
+    [-1, 1].forEach(s => {
+      const arm = new T.Mesh(new T.BoxGeometry(.18 * t.scale, .62 * t.scale, .2 * t.scale), mDark);
+      arm.position.set(.46 * t.scale * s, t.bodyY - .05, 0); arm.castShadow = true; g.add(arm);
+      const leg = new T.Mesh(new T.BoxGeometry(.22 * t.scale, .62 * t.scale, .24 * t.scale), mDark);
+      leg.position.set(.16 * t.scale * s, .32, 0); g.add(leg);
+    });
+    if (type === 'gunner') {
+      const rifle = new T.Mesh(new T.BoxGeometry(.09, .12, .62), mDark);
+      rifle.position.set(.3, t.bodyY + .02, -.34); g.add(rifle);
+    }
+    if (type === 'heavy') {
+      const plate = new T.Mesh(new T.BoxGeometry(.82, .7, .16), new T.MeshStandardMaterial({ color: 0x7a6a52, metalness: .8, roughness: .4 }));
+      plate.position.set(0, t.bodyY + .08, -.3); g.add(plate);
+    }
   }
   // 血条
   const barBg = new T.Mesh(new T.PlaneGeometry(.9, .1), new T.MeshBasicMaterial({ color: 0x120f0c, transparent: true, opacity: .8, depthWrite: false }));
@@ -2480,11 +2565,18 @@ function startWave(n) {
   }
 }
 function spawnBoss(B) {
-  const a = Math.random() * 6.28;
-  const p = new T.Vector3(Math.cos(a) * 18, 0, Math.sin(a) * 18);
+  // 直接生成在玩家正前方 11m：不用转身就能正面看到 BOSS 进场
+  const fx = -Math.sin(P.yaw), fz = -Math.cos(P.yaw);
+  const rx = Math.cos(P.yaw), rz = -Math.sin(P.yaw);
+  let p = null;
+  for (const d of [8.5, 10, 7, 12]) {
+    const s = freeSpot(P.pos.x + fx * d + rx * 1.2, P.pos.z + fz * d + rz * 1.2, 2.2);
+    if (Math.abs(s.x - P.pos.x) + Math.abs(s.z - P.pos.z) > 5) { p = new T.Vector3(s.x, 0, s.z); break; }
+  }
+  if (!p) p = new T.Vector3(P.pos.x + fx * 11, 0, P.pos.z + fz * 11);
   const e = spawnEnemy('boss', p, {
     boss: B,
-    stats: { speed: B.sp, dmg: B.dmg, color: 0x3c3a36, range: 3.4 },
+    stats: { speed: B.sp, dmg: B.dmg, color: 0x9d9686, range: 3.4 },
     hpMul: B.hp / 900,
     dmgMul: B.dmg / 34
   });
@@ -2914,7 +3006,8 @@ function startGame() {
   audioInit();
   ENEMIES.forEach(e => { if (e.alive) { scene.remove(e.g); e.alive = false; } });
   ENEMIES.length = 0;
-  if (window.__ORIG_OK) { P.pos.set(0, CFG.eye, 41); P.yaw = 0; } else { P.pos.set(0, CFG.eye, 8); P.yaw = 0; }
+  if (window.__ORIG_OK) { const sp = freeSpot(0, 41); P.pos.set(sp.x, CFG.eye, sp.z); P.yaw = 0; }
+  else { const sp = freeSpot(0, 8); P.pos.set(sp.x, CFG.eye, sp.z); P.yaw = 0; }
   P.vel.set(0, 0, 0); P.pitch = 0;
   P.hp = CFG.maxHp; P.lastDam = -999; P.ads = 0; P.kick = 0;
   ST.score = 0; ST.kills = 0; ST.wave = 1; ST.waveClearing = false; ST.waveLeft = 0;
