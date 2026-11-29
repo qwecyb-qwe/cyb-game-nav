@@ -1105,6 +1105,7 @@ const MAT = {
 const COL = [];               // 碰撞盒 {x0,x1,z0,z1,y1}
 const SHOOTM = [];            // 可被子弹命中的网格
 const LAMPS = [];
+const WORLD_TICK = [];   // 每帧更新的场景小动画（机核装甲、悬吊货箱、风机）
 
 function solid(mesh, shrink) {
   const b = new T.Box3().setFromObject(mesh);
@@ -1158,7 +1159,7 @@ function buildArena() {
   [[-W / 2, 0], [W / 2, 0]].forEach(([x, z]) => pushBox(1.5, .22, W, x, wallH, z, MAT.dark, { noSolid: 1 }));
 
   // 集装箱
-  const cont = [[-24, -20, 0, 0], [-16, -22, 2.6, 0], [18, -18, 0, .28], [22, 12, 0, 0], [-20, 16, 2.6, 1.4], [-26, 6, 0, 1.57], [10, 24, 0, .1]];
+  const cont = [[-32, -16, 0, 0], [-36, 2, 0, 1.2], [-30, 30, 0, 0], [34, 12, 0, .3], [30, -36, 0, 0], [-12, 34, 0, 1.57], [6, -40, 2.6, 0]];
   cont.forEach(([x, z, y, ry], ci) => {
     const g = new T.Group();
     const bodyMat = ci % 4 === 1 ? MAT.riso : ci % 4 === 2 ? MAT.coral : MAT.rust;
@@ -1175,7 +1176,7 @@ function buildArena() {
   });
 
   // 木箱堆
-  const cratePos = [[-8, -12], [-6.6, -12.6], [-7.4, -11.2], [6, 14], [7.4, 14.4], [6.2, 15.6], [-14, 8], [26, -6], [-2, -26], [14, -2]];
+  const cratePos = [[-8, -12], [-6.6, -12.6], [-7.4, -11.2], [6, 14], [7.4, 14.4], [6.2, 15.6], [-14, 8], [-16, -6], [-2, -26], [-16, -2]];
   cratePos.forEach(([x, z], i) => {
     const s = 1.1 + (i % 3) * .1;
     const m = pushBox(s, s, s, x, s / 2 + (i % 2 ? .0 : 0), z, MAT.crate, { ry: rand(0, 1.5), shrink: .05 });
@@ -1184,7 +1185,7 @@ function buildArena() {
 
   // 油桶
   for (let i = 0; i < 14; i++) {
-    const a = rand(0, 6.28), r = rand(6, 34);
+    const a = rand(0, 6.28), r = rand(12, 38);
     const x = Math.cos(a) * r, z = Math.sin(a) * r;
     const g = new T.Group();
     const b = new T.Mesh(new T.CylinderGeometry(.42, .42, 1.15, 12), i % 3 ? MAT.rust : MAT.steel);
@@ -1246,6 +1247,218 @@ function buildArena() {
     m.position.set(x, h / 2, z); m.rotation.y = rand(0, 3); m.castShadow = true; m.receiveShadow = true;
     scene.add(m); SHOOTM.push(m);
   }
+
+/* ================= SITE DIRECTORY：A 中央机核 / B 悬吊货场 / C 压力容器 / D 废料场 / E 通风与电力 ================= */
+function signBoard(zh, en, accent, mirror) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 256;
+  const g = c.getContext('2d');
+  if (mirror) { g.translate(c.width, 0); g.scale(-1, 1); }
+  g.fillStyle = '#f3ead6'; g.fillRect(0, 0, 512, 256);
+  g.fillStyle = '#201a16';
+  for (let y = 0; y < 256; y += 7) for (let x = 0; x < 512; x += 7) { g.globalAlpha = .05; g.fillRect(x, y, 2.6, 2.6); }
+  g.globalAlpha = 1;
+  g.fillStyle = accent; g.fillRect(0, 0, 512, 14);
+  g.fillStyle = '#201a16';
+  g.font = 'bold 76px "Smiley Sans", Impact, "Arial Black", sans-serif';
+  const tw = g.measureText(zh).width;
+  if (tw > 400) { const k = 400 / tw; g.font = `bold ${Math.round(76 * k)}px "Smiley Sans", Impact, "Arial Black", sans-serif`; }
+  g.fillText(zh, 26, 152);
+  g.font = 'bold 26px "Bahnschrift", "Microsoft YaHei", sans-serif';
+  g.fillText(en, 30, 204);
+  g.strokeStyle = '#201a16'; g.lineWidth = 7; g.strokeRect(7, 7, 498, 242);
+  const tex = new T.CanvasTexture(c);
+  tex.anisotropy = 4;
+  const m = new T.Mesh(new T.PlaneGeometry(2.2, 1.1), new T.MeshBasicMaterial({ map: tex }));
+  return m;
+}
+function putSign(zh, en, accent, x, z) {
+  const front = signBoard(zh, en, accent, false);
+  const back = signBoard(zh, en, accent, false);
+  back.rotation.y = Math.PI; back.position.z = -.02;
+  front.add(back);
+  const base = new T.Mesh(new T.BoxGeometry(.12, 2.1, .12), MAT.dark);
+  base.position.set(x, 1.05, z); scene.add(base);
+  const s = front;
+  const post = new T.Mesh(new T.CylinderGeometry(.07, .07, 2.4, 6), MAT.dark);
+  post.position.set(x, 1.2, z); scene.add(post); SHOOTM.push(post);
+  s.position.set(x, 2.95, z); s.rotation.y = Math.atan2(-x, -z); scene.add(s);
+}
+
+/* A · 中央机核 */
+(function core() {
+  const g = new T.Group();
+  const plinth = new T.Mesh(new T.CylinderGeometry(9, 9.6, 1.1, 8), MAT.concrete);
+  plinth.position.y = .55; plinth.receiveShadow = true; plinth.castShadow = true; g.add(plinth);
+  const baseRing = new T.Mesh(new T.TorusGeometry(8.3, .16, 8, 44), MAT.hazard);
+  baseRing.rotation.x = Math.PI / 2; baseRing.position.y = 1.1; g.add(baseRing);
+  for (let i = 0; i < 4; i++) {
+    const a = i * Math.PI / 2 + Math.PI / 4;
+    const px = Math.cos(a) * 5.8, pz = Math.sin(a) * 5.8;
+    const p = new T.Mesh(new T.BoxGeometry(.9, 7.4, .9), MAT.steel);
+    p.position.set(px, 4.7, pz); p.castShadow = true; g.add(p);
+    const cap = new T.Mesh(new T.BoxGeometry(1.5, .36, 1.5), MAT.dark);
+    cap.position.set(px, 8.5, pz); g.add(cap);
+    const cab = new T.Mesh(new T.CylinderGeometry(.05, .05, 5.6, 5), MAT.dark);
+    cab.position.set(px * .55, 6.4, pz * .55); cab.rotation.z = px > 0 ? .28 : -.28; g.add(cab);
+  }
+  const topRing = new T.Mesh(new T.TorusGeometry(6.4, .2, 8, 48), MAT.steel);
+  topRing.rotation.x = Math.PI / 2; topRing.position.y = 8.6; g.add(topRing);
+  const grillTop = new T.Mesh(new T.CylinderGeometry(8.2, 8.2, .08, 8), MAT.dark);
+  grillTop.position.y = 1.13; g.add(grillTop);
+  const glow = new T.Mesh(new T.CylinderGeometry(1.5, 1.85, 3.6, 12), MAT.glow);
+  glow.position.y = 3.2; g.add(glow);
+  const shield = new T.Group();
+  for (let i = 0; i < 3; i++) {
+    const p = new T.Mesh(new T.BoxGeometry(1.2, 3.1, .26), MAT.steel);
+    const a = i * Math.PI * 2 / 3;
+    p.position.set(Math.cos(a) * 3.05, 3.2, Math.sin(a) * 3.05);
+    p.rotation.y = -a; p.castShadow = true; shield.add(p);
+  }
+  g.add(shield);
+  const halo = new T.Mesh(new T.TorusGeometry(3.5, .12, 6, 36), MAT.glow);
+  halo.rotation.x = Math.PI / 2; halo.position.y = 5.5; g.add(halo);
+  scene.add(g);
+  g.traverse(o => { if (o.isMesh) { o.receiveShadow = true; SHOOTM.push(o); } });
+  COL.push({ x0: -9.6, x1: 9.6, z0: -9.6, z1: 9.6, y1: 1.18 });
+  COL.push({ x0: -3.0, x1: 3.0, z0: -3.0, z1: 3.0, y1: 5.4 });
+  WORLD_TICK.push(dt => { shield.rotation.y += dt * .34; halo.rotation.z += dt * .5; });
+  putSign('A 中央机核', 'CENTRAL MACHINE CORE', '#ecb93e', 7.2, 11.6);
+})();
+
+/* B · 悬吊货场 */
+(function suspendedYard() {
+  const X = 17, Z = -26;
+  [-1, 1].forEach(s => {
+    const post = new T.Mesh(new T.BoxGeometry(.6, 12, .6), MAT.steel);
+    post.position.set(X + s * 7, 6, Z); post.castShadow = true; scene.add(post); SHOOTM.push(post);
+    const foot = new T.Mesh(new T.BoxGeometry(1.5, .45, 1.5), MAT.concrete);
+    foot.position.set(X + s * 7, .22, Z); scene.add(foot);
+    COL.push({ x0: X + s * 7 - .75, x1: X + s * 7 + .75, z0: Z - .75, z1: Z + .75, y1: 12 });
+  });
+  const rail = new T.Mesh(new T.BoxGeometry(15, .7, .7), MAT.steel);
+  rail.position.set(X, 11.6, Z); rail.castShadow = true; scene.add(rail); SHOOTM.push(rail);
+  const trolley = new T.Mesh(new T.BoxGeometry(1.8, .8, 1.2), MAT.rust);
+  trolley.position.set(X + 3, 10.8, Z); scene.add(trolley); SHOOTM.push(trolley);
+  const hangs = [[X + 3, 8.2, 0], [X - 3.2, 6.4, .16]];
+  hangs.forEach(([hx, hy, rot], i) => {
+    const grp = new T.Group();
+    const cbl = new T.Mesh(new T.CylinderGeometry(.055, .055, 11.25 - (hy + 1.1), 5), MAT.steel);
+    cbl.position.set(0, (11.25 - (hy + 1.1)) / 2 + (hy + 1.1) - hy, 0); grp.add(cbl);
+    const box = new T.Mesh(new T.BoxGeometry(4.6, 2.2, 2.2), i ? MAT.coral : MAT.riso);
+    box.castShadow = true; grp.add(box);
+    for (let k = -2; k <= 2; k++) {
+      const rib = new T.Mesh(new T.BoxGeometry(.16, 2.24, 2.26), MAT.rustDark);
+      rib.position.x = k * 1.05; grp.add(rib);
+    }
+    const tag = new T.Mesh(new T.PlaneGeometry(1.5, .7), MAT.hazard);
+    tag.position.set(.6, .1, 1.12); grp.add(tag);
+    const frame = new T.Mesh(new T.BoxGeometry(4.8, .14, 2.4), MAT.rustDark);
+    frame.position.y = 1.1; grp.add(frame);
+    grp.position.set(hx, hy, Z); grp.rotation.y = rot;
+    scene.add(grp);
+    grp.traverse(o => { if (o.isMesh) SHOOTM.push(o); });
+    COL.push({ x0: hx - 2.4, x1: hx + 2.4, z0: Z - 1.2, z1: Z + 1.2, y1: hy + 1.2 });
+    WORLD_TICK.push((dt, t) => { grp.rotation.z = Math.sin(t * .6 + i * 2) * .035; });
+  });
+  putSign('B 悬吊货场', 'SUSPENDED CARGO YARD', '#e2654e', X + 8, Z + 4);
+})();
+
+/* C · 压力容器 */
+(function pressureVessels() {
+  const base = new T.Mesh(new T.BoxGeometry(14, .35, 10), MAT.concrete);
+  base.position.set(-20, .17, 16); base.receiveShadow = true; scene.add(base);
+  const tanks = [[-22.5, 14, 0], [-17.5, 17.5, .4], [-24, 19.5, -.3]];
+  tanks.forEach(([x, z, ry], i) => {
+    const grp = new T.Group();
+    const body = new T.Mesh(new T.CylinderGeometry(1.5, 1.5, 5.4, 14), i === 1 ? MAT.riso : MAT.steel);
+    body.rotation.z = Math.PI / 2; body.castShadow = true; grp.add(body);
+    [-1, 1].forEach(s => {
+      const cap = new T.Mesh(new T.SphereGeometry(1.5, 12, 8, 0, Math.PI * 2, 0, Math.PI / 2), i === 1 ? MAT.riso : MAT.steel);
+      cap.rotation.z = -s * Math.PI / 2; cap.position.x = s * 2.7; grp.add(cap);
+      const leg = new T.Mesh(new T.BoxGeometry(.24, 1.3, .9), MAT.dark);
+      leg.position.set(s * 1.6, -1.5, 0); grp.add(leg);
+    });
+    const band = new T.Mesh(new T.TorusGeometry(1.53, .07, 6, 22), MAT.coral);
+    band.position.x = .6; band.rotation.y = Math.PI / 2; grp.add(band);
+    const valve = new T.Mesh(new T.TorusGeometry(.34, .07, 6, 14), MAT.hazard);
+    valve.position.set(1.5, 1.7, 0); valve.rotation.x = Math.PI / 2; grp.add(valve);
+    grp.position.set(x, 2.1, z); grp.rotation.y = ry;
+    scene.add(grp);
+    grp.traverse(o => { if (o.isMesh) SHOOTM.push(o); });
+    COL.push({ x0: x - 3.1, x1: x + 3.1, z0: z - 1.7, z1: z + 1.7, y1: 3.6 });
+  });
+  const pipe = new T.Mesh(new T.CylinderGeometry(.22, .22, 12, 8), MAT.steel);
+  pipe.position.set(-20, .75, 22.5); pipe.rotation.z = Math.PI / 2; scene.add(pipe); SHOOTM.push(pipe);
+  putSign('C 压力容器', 'PRESSURE VESSELS', '#56c2b6', -20, 24.5);
+})();
+
+/* D · 废料场 */
+(function scrapField() {
+  const wreckMat = new T.MeshStandardMaterial({ color: 0x6a5140, roughness: .95, metalness: .35 });
+  for (let i = 0; i < 9; i++) {
+    const a = i / 9 * Math.PI * 2;
+    const x = 22 + Math.cos(a) * rand(1, 6.5), z = 19 + Math.sin(a) * rand(1, 6.5);
+    const len = rand(3, 7);
+    const beam = new T.Mesh(new T.BoxGeometry(len, .34, .5), i % 3 === 0 ? MAT.steel : wreckMat);
+    beam.position.set(x, rand(.5, 1.6), z);
+    beam.rotation.set(rand(-.4, .4), rand(0, 3), rand(-.35, .35));
+    beam.castShadow = true; scene.add(beam); SHOOTM.push(beam);
+  }
+  const car = new T.Group();
+  const body = new T.Mesh(new T.BoxGeometry(4.2, 1.1, 2), wreckMat); body.position.y = .55; car.add(body);
+  const cabin = new T.Mesh(new T.BoxGeometry(2, .9, 1.8), wreckMat); cabin.position.set(-.4, 1.5, 0); car.add(cabin);
+  const wheel = new T.Mesh(new T.TorusGeometry(.55, .16, 6, 12), MAT.dark);
+  wheel.position.set(1.4, .2, .9); wheel.rotation.y = Math.PI / 2; car.add(wheel);
+  car.position.set(17, 0, 23); car.rotation.y = .7; car.rotation.z = .06;
+  scene.add(car); car.traverse(o => { if (o.isMesh) { o.castShadow = true; SHOOTM.push(o); } });
+  COL.push({ x0: 16, x1: 20, z0: 22, z1: 24.2, y1: 1.9 });
+  for (let i = 0; i < 3; i++) {
+    const tire = new T.Mesh(new T.TorusGeometry(.6, .18, 6, 14), MAT.dark);
+    tire.rotation.x = Math.PI / 2; tire.position.set(24 + i * .9, .2, 15 + rand(-1, 1));
+    scene.add(tire); SHOOTM.push(tire);
+  }
+  putSign('D 废料场', 'SCRAP FIELD', '#a8321f', 22, 13.6);
+})();
+
+/* E · 通风与电力 */
+(function ventPower() {
+  const EX = 28, EZ = -6;
+  for (let i = 0; i < 3; i++) {
+    const duct = new T.Mesh(new T.BoxGeometry(2.2, 2.2, 6.5), MAT.steel);
+    duct.position.set(EX + i * 2.4, 2.4, EZ); duct.castShadow = true; scene.add(duct); SHOOTM.push(duct);
+    COL.push({ x0: EX + i * 2.4 - 1.3, x1: EX + i * 2.4 + 1.3, z0: EZ - 3.4, z1: EZ + 3.4, y1: 3.5 });
+    for (let k = 0; k < 5; k++) {
+      const slat = new T.Mesh(new T.BoxGeometry(1.9, .09, .12), MAT.dark);
+      slat.position.set(EX + i * 2.4, 1.7 + k * .34, EZ + 3.3); scene.add(slat);
+    }
+  }
+  const fanG = new T.Group();
+  const housing = new T.Mesh(new T.TorusGeometry(1.7, .22, 8, 20), MAT.dark);
+  housing.position.set(EX - 3.4, 3.2, EZ); fanG.add(housing);
+  const hub = new T.Mesh(new T.CylinderGeometry(.28, .28, .25, 8), MAT.steel);
+  hub.rotation.x = Math.PI / 2; hub.position.set(EX - 3.4, 3.2, EZ); fanG.add(hub);
+  const blades = new T.Group();
+  for (let b2 = 0; b2 < 4; b2++) {
+    const bl = new T.Mesh(new T.BoxGeometry(1.5, .16, .5), MAT.steel);
+    bl.position.set(.8, 0, 0); bl.rotation.z = b2 * Math.PI / 2;
+    const arm2 = new T.Group(); arm2.add(bl); arm2.rotation.z = b2 * Math.PI / 2;
+    blades.add(arm2);
+  }
+  blades.position.set(EX - 3.4, 3.2, EZ); fanG.add(blades);
+  scene.add(fanG);
+  WORLD_TICK.push(dt => { blades.rotation.z += dt * 3.4; });
+  const poleV = new T.Mesh(new T.CylinderGeometry(.14, .18, 3.4, 8), MAT.dark);
+  poleV.position.set(EX - 3.4, 1.7, EZ + 1.9); scene.add(poleV); SHOOTM.push(poleV);
+  [-1, 1].forEach((s, i) => {
+    const cab = new T.Mesh(new T.BoxGeometry(2, 2.6, 1.1), i ? MAT.coral : MAT.steel);
+    cab.position.set(EX - 2 + s * 3.4, 1.3, EZ + 11); cab.castShadow = true;
+    scene.add(cab); SHOOTM.push(cab);
+    const plate = new T.Mesh(new T.BoxGeometry(1.5, .2, .06), MAT.hazard);
+    plate.position.set(EX - 2 + s * 3.4, 1.9, EZ + 11.58); scene.add(plate);
+    COL.push({ x0: EX - 2 + s * 3.4 - 1.1, x1: EX - 2 + s * 3.4 + 1.1, z0: EZ + 10.4, z1: EZ + 11.6, y1: 2.6 });
+  });
+  putSign('E 通风与电力', 'VENTILATION & POWER', '#ecb93e', EX, EZ + 7.5);
+})();
 
   // 8 个刷怪点
   for (let i = 0; i < 8; i++) {
@@ -2653,6 +2866,7 @@ function frame(t) {
   const dt = Math.min(.05, (t - lastT) / 1000 || .016);
   lastT = t;
 
+  WORLD_TICK.forEach(f => { try { f(dt, t / 1000); } catch (e) {} });
   if (ST.state === 'playing') {
     move(dt);
     updateWeapon(dt);
