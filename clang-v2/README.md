@@ -125,6 +125,19 @@ npm i ws && node relay-server.js        # 默认 :8080
 - 碰撞不是手写：把每个三角形转世界坐标，只取「胸口高度 1.1–2.2m 之间确实有竖直面」的三角形落进 1.5m 栅格，再合并成矩形，得到 28 个碰撞盒（`meta.cols`）。
 - 程序化那套五分区保留作为兜底：导入失败（比如浏览器不支持 DecompressionStream）时自动回退，不白屏。
 
+
+## 7.5 按作者原话重做的部分
+
+作者的公开介绍（three.js forum, 2026-11-07）：*"First-person wave shooter on a 100×100 m scrapyard map · Comic-print monochrome look · 4 weapons, 30 stages + endless, 6 bosses, card upgrades · Procedural music/SFX, sandstorm and signal-zone events"*。据此改：
+
+- **4 把枪**（不再 60 把）：Glock 17 / MP5A5 / 雷明顿 870 / G43（`ARSENAL` 白名单，军械库只展示这 4 把）。
+- **30 关 + 无尽**：`LEVEL_MAX = 30`，第 31 关起 HUD 显示「无尽 N」，敌人与 Boss 继续按关数成长。
+- **6 个 Boss**：屠宰机 / 督军 / 攻城锤 / 巢母 / 轰鸣者 / 未完工的机器，每 5 关一个（5/10/15/20/25/30），无尽后循环并保留各自的攻略提示文案。
+- **6 种特殊关卡**：沙尘暴（雾密度 ×3、能见度低）、封锁区（只从一个方向刷怪）、精英潮（精英占比拉高）、限时清场（倒计时，超时扣 24 血）、双倍补给（刷怪 ×1.4、击杀回 5 血）、信号区（出半径 26m 光幕持续掉血）。
+- **事件与 Boss 都有独立 HUD**：顶部事件条 + BOSS 名条与血条（`#evChip` / `#bossBar`）。
+- **联机单独入口**：主菜单第 01 项「联机 CO-OP · ONLINE」进部署页（模式/房间号/wss 中继/邀请链接），「出击」直接单机开局。
+- 卡牌仍是 95 张（作者所说 "card upgrades that change how you play"）。
+
 ## 8. 两件事必须说清楚
 
 1. **"比肩 3A" 做不到。** 3A 是几百人 × 几年 × 几千万美元的资产管线。现在这版是把"方向对不对、手感顺不顺、完成度高不高"做扎实的高完成度原型——能玩、能联机、能上手机、能改。
